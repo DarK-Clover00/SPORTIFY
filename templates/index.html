@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="text-center mt-2 mb-2">
+    <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Sportify Logo" class="home-logo">
+    <h1>Welcome to <span style="font-family: 'Montserrat'; color: #FF9933; font-size: 1em;">Sportify</span></h1>
+    <p style="color: var(--secondary-text); font-size: 1.2rem;">Connect globally. Train locally. Perfect your form with
+        AI.</p>
+</div>
+
+<div class="grid-2 mt-2">
+    <div class="glass-panel portal-card" onclick="location.href='{{ url_for('login') }}?role=coach'">
+        <i class="fa-solid fa-chalkboard-user"></i>
+        <h2>Coach Portal</h2>
+        <p>Upload courses, analyze athlete metrics, and create AI-powered perfect pose models to train students.</p>
+        <button class="btn btn-gradient mt-2">Enter as Coach</button>
+    </div>
+
+    <div class="glass-panel portal-card" onclick="location.href='{{ url_for('login') }}?role=athlete'">
+        <i class="fa-solid fa-person-running"></i>
+        <h2>Athlete Portal</h2>
+        <p>Enroll in courses, receive real-time MediaPipe motion correction, and join offline tournaments.</p>
+        <button class="btn btn-outline mt-2">Enter as Athlete</button>
+    </div>
+</div>
+{% endblock %}

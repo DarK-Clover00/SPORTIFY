@@ -1,0 +1,421 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <!-- Coach Sidebar -->
+    <div class="glass-panel sidebar">
+        <h3 style="color: #FF9933; margin-bottom: 2rem;">Coach Portal</h3>
+        <a href="#" class="sidebar-link active" onclick="showTab('dashboard')">
+            <i class="fa-solid fa-chart-pie"></i> Dashboard
+        </a>
+        <a href="#" class="sidebar-link" onclick="showTab('saved_videos')">
+            <i class="fa-solid fa-folder-open"></i> SAVE VIDEO Section
+        </a>
+        <a href="#" class="sidebar-link" onclick="showTab('videos')">
+            <i class="fa-solid fa-video"></i> Upload Video
+        </a>
+        <a href="#" class="sidebar-link" onclick="showTab('ai_motion')">
+            <i class="fa-solid fa-person-walking"></i> AI Motion Model
+        </a>
+        <a href="{{ url_for('index') }}" class="sidebar-link mt-2"
+            style="border-top: 1px solid rgba(0,0,0,0.1); border-radius: 0;">
+            <i class="fa-solid fa-house"></i> Back to Home
+        </a>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="glass-panel" style="background: rgba(255,255,255,0.85);">
+
+        <!-- Tab: Dashboard -->
+        <div id="tab-dashboard" class="tab-content">
+            <h2>Welcome, Coach {{ current_user.name }}</h2>
+            <p>Here is your performance overview.</p>
+
+            <div class="grid-2 mt-2">
+                <div class="glass-panel" style="padding: 1rem;">
+                    <h4 class="text-center">Registered Athletes</h4>
+                    <canvas id="athletesChart"></canvas>
+                </div>
+                <div class="glass-panel" style="padding: 1rem;">
+                    <h4 class="text-center">Monthly Revenue ($)</h4>
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+
+            <div class="glass-panel mt-2" style="padding: 1rem;">
+                <h4 class="text-center">Content Likes</h4>
+                <canvas id="likesChart" style="max-height: 200px;"></canvas>
+            </div>
+        </div>
+
+        <!-- Tab: Saved Videos Section -->
+        <div id="tab-saved_videos" class="tab-content" style="display: none;">
+            <h2>SAVE VIDEO Section</h2>
+            <p>Manage your independently recorded video lectures featuring 33-point MediaPipe overlays here.</p>
+
+            <div id="saved-videos-container" class="grid-2 mt-2">
+                <p>Loading videos...</p>
+            </div>
+        </div>
+
+        <!-- Tab: Videos -->
+        <div id="tab-videos" class="tab-content" style="display: none;">
+            <h2>Upload Independent Video</h2>
+            <p>Record your instructional video lectures here. Your students will see this video linked to the course!
+            </p>
+
+            <div class="glass-panel" style="padding: 1.5rem; text-align: center;">
+                <h4>Record Course Media</h4>
+
+                <div
+                    style="position: relative; display: inline-block; margin-top: 1rem; border-radius: 10px; overflow: hidden; background: #000; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                    <video id="webcam-video" width="640" height="480" autoplay playsinline muted
+                        style="display: none;"></video>
+                    <!-- Overlaid canvas where we draw the Medapipe results -->
+                    <canvas id="output-canvas" width="640" height="480"></canvas>
+                </div>
+
+                <div class="mt-2" id="record-controls">
+                    <button id="btn-start-record" class="btn btn-gradient"><i class="fa-solid fa-circle-dot"></i> Start
+                        Recording</button>
+                    <button id="btn-stop-record" class="btn btn-outline"
+                        style="display: none; color: red; border-color: red;"><i class="fa-solid fa-stop"></i> Stop &
+                        Upload</button>
+                </div>
+                <div id="upload-status" class="mt-2 text-muted"></div>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid rgba(0,0,0,0.1); margin-bottom: 1.5rem;">
+
+            <h3>Direct Consult requests (1:1)</h3>
+            <div class="glass-panel" style="background: #fffaf6; border-left: 5px solid #FF9933;">
+                <p><strong>Rahul Sharma</strong> has requested a 1:1 consultation for Cricket Batting Stance.</p>
+                <button class="btn btn-gradient btn-sm"
+                    style="padding: 0.4rem 1rem; font-size: 0.9em; margin-top: 1rem;">Accept</button>
+                <button class="btn btn-outline btn-sm"
+                    style="padding: 0.4rem 1rem; font-size: 0.9em; margin-top: 1rem;">Decline</button>
+            </div>
+        </div>
+
+        <!-- Tab: AI Motion (Redirects) -->
+        <div id="tab-ai_motion" class="tab-content" style="display: none;">
+            <h2>AI Perfect Pose Recorder</h2>
+            <p>As a coach, place yourself in the camera frame and hold your perfect posture for 5 seconds. The AI will
+                extract 33 joint angles using MediaPipe to map a perfect standard for your students.</p>
+
+            <div class="text-center mt-2">
+                <a href="{{ url_for('ai_motion_coach') }}" class="btn btn-gradient"
+                    style="font-size: 1.2rem; padding: 1rem 2rem;">
+                    <i class="fa-solid fa-camera"></i> Start Recording AI Model
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Load MediaPipe for Frontend Browser Tracking -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+
+{% block scripts %}
+<script>
+    // Tab switching logic
+    function showTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.style.display = 'none');
+        document.getElementById('tab-' + tabId).style.display = 'block';
+
+        document.querySelectorAll('.sidebar-link').forEach(link => link.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+
+        // Manage camera states based on active tab
+        if (tabId === 'videos') {
+            startCameraPreview();
+        } else {
+            stopCameraPreview();
+        }
+
+        if (tabId === 'saved_videos') {
+            loadSavedVideos();
+        }
+    }
+
+    // --- MediaRecorder & MediaPipe Logic ---
+    const videoElement = document.getElementById('webcam-video');
+    const canvasElement = document.getElementById('output-canvas');
+    const canvasCtx = canvasElement.getContext('2d');
+
+    let camera = null;
+    let pose = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let audioStream = null;
+
+    // Optional: Setup MediaPipe Pose
+    function initPose() {
+        if (pose) return;
+        pose = new Pose({
+            locateFile: (file) => {
+                return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`;
+            }
+        });
+
+        pose.setOptions({
+            modelComplexity: 1,
+            smoothLandmarks: true,
+            enableSegmentation: false,
+            minDetectionConfidence: 0.5,
+            minTrackingConfidence: 0.5
+        });
+
+        pose.onResults(onResults);
+    }
+
+    function onResults(results) {
+        // Draw the video frame onto the canvas
+        canvasCtx.save();
+        canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+        canvasCtx.drawImage(results.image, 0, 0, canvasElement.width, canvasElement.height);
+
+        // Draw MediaPipe Landmarks overlaid
+        if (results.poseLandmarks) {
+            drawConnectors(canvasCtx, results.poseLandmarks, POSE_CONNECTIONS,
+                { color: '#00FF00', lineWidth: 4 });
+            drawLandmarks(canvasCtx, results.poseLandmarks,
+                { color: '#FF0000', lineWidth: 2 });
+
+            canvasCtx.fillStyle = "white";
+            canvasCtx.font = "10px Arial";
+            // Draw XYZ coordinates for ALL 33 landmarks
+            results.poseLandmarks.forEach((lm, index) => {
+                const xText = `X:${lm.x.toFixed(2)}`;
+                const yText = `Y:${lm.y.toFixed(2)}`;
+                // MediaPipe returns Z as well
+                const zText = `Z:${(lm.z || 0).toFixed(2)}`;
+
+                // Position slightly offset from the landmark so it's readable
+                const px = lm.x * canvasElement.width + 5;
+                const py = lm.y * canvasElement.height - 5;
+
+                // Draw text with a slight shadow/background for visibility
+                canvasCtx.fillText(`${index}: ${xText} ${yText} ${zText}`, px, py);
+            });
+        }
+        canvasCtx.restore();
+    }
+
+    async function startCameraPreview() {
+        initPose();
+        try {
+            // Get both Video and Audio
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+            videoElement.srcObject = stream;
+
+            // Store audio stream separately to interleave it with the canvas
+            audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+            camera = new Camera(videoElement, {
+                onFrame: async () => {
+                    await pose.send({ image: videoElement });
+                },
+                width: 640,
+                height: 480
+            });
+            camera.start();
+        } catch (e) {
+            console.error("Camera permissions denied or unavailable.", e);
+        }
+    }
+
+    function stopCameraPreview() {
+        if (camera) {
+            camera.stop();
+        }
+        if (videoElement.srcObject) {
+            videoElement.srcObject.getTracks().forEach(track => track.stop());
+        }
+    }
+
+    document.getElementById('btn-start-record').addEventListener('click', () => {
+        recordedChunks = [];
+        // Capture the canvas video stream at 30 fps
+        const canvasStream = canvasElement.captureStream(30);
+
+        // Add the audio track to the canvas stream so they mux together
+        if (audioStream) {
+            audioStream.getAudioTracks().forEach(track => canvasStream.addTrack(track));
+        }
+
+        mediaRecorder = new MediaRecorder(canvasStream, { mimeType: 'video/webm' });
+
+        mediaRecorder.ondataavailable = function (e) {
+            if (e.data.size > 0) {
+                recordedChunks.push(e.data);
+            }
+        };
+
+        mediaRecorder.onstop = uploadRecording;
+        mediaRecorder.start();
+
+        document.getElementById('btn-start-record').style.display = 'none';
+        document.getElementById('btn-stop-record').style.display = 'inline-block';
+        document.getElementById('upload-status').innerText = "Recording... (Audio + Video Landmarks)";
+    });
+
+    document.getElementById('btn-stop-record').addEventListener('click', () => {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            mediaRecorder.stop();
+            document.getElementById('btn-start-record').style.display = 'inline-block';
+            document.getElementById('btn-stop-record').style.display = 'none';
+            document.getElementById('upload-status').innerText = "Processing and uploading...";
+        }
+    });
+
+    function uploadRecording() {
+        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+
+        const formData = new FormData();
+        // Send blob with an independent file label
+        formData.append('video', blob, `independent_lecture.webm`);
+        formData.append('title', 'Untitled Video'); // Default title
+
+        fetch('/api/upload_recorded_video', {
+            method: 'POST',
+            body: formData
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('upload-status').innerText = "Video successfully uploaded and saved!";
+                } else {
+                    document.getElementById('upload-status').innerText = "Upload failed: " + data.error;
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                document.getElementById('upload-status').innerText = "Network Error.";
+            });
+    }
+
+    // --- Chart.js Integrations ---
+    document.addEventListener("DOMContentLoaded", function () {
+        const athletesCtx = document.getElementById('athletesChart').getContext('2d');
+        new Chart(athletesCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Athletes Enrolled',
+                    data: [12, 19, 30, 45, 60, 85],
+                    borderColor: '#138808',
+                    tension: 0.4,
+                    fill: false
+                }]
+            }
+        });
+
+        const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+        new Chart(revenueCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Revenue ($)',
+                    data: [300, 450, 700, 1100, 1800, 2400],
+                    backgroundColor: '#FF9933',
+                    borderRadius: 5
+                }]
+            }
+        });
+
+        const likesCtx = document.getElementById('likesChart').getContext('2d');
+        new Chart(likesCtx, {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                datasets: [{
+                    label: 'Likes',
+                    data: [400, 600, 550, 900],
+                    borderColor: '#4A00E0',
+                    tension: 0.4,
+                    fill: true,
+                    backgroundColor: 'rgba(74, 0, 224, 0.1)'
+                }]
+            }
+        });
+    });
+
+    // --- Saved Videos Management ---
+    function loadSavedVideos() {
+        fetch('/api/saved_videos')
+            .then(res => res.json())
+            .then(data => {
+                const container = document.getElementById('saved-videos-container');
+                container.innerHTML = '';
+
+                if (!data.videos || data.videos.length === 0) {
+                    container.innerHTML = '<p>No saved videos found. Go to Upload Video to record one.</p>';
+                    return;
+                }
+
+                data.videos.forEach(video => {
+                    const card = document.createElement('div');
+                    card.className = 'glass-panel';
+                    card.style.padding = '1rem';
+                    card.style.textAlign = 'center';
+
+                    card.innerHTML = `
+                        <video src="${video.video_url}" controls width="100%" style="border-radius: 8px; margin-bottom: 10px;"></video>
+                        
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                            <input type="text" id="title-input-${video.id}" value="${video.title}" class="form-control" style="background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.3);">
+                            
+                            <button class="btn btn-outline btn-sm" onclick="updateVideoTitle(${video.id})" style="white-space: nowrap;">
+                                <i class="fa-solid fa-pen"></i> Update
+                            </button>
+                        </div>
+                        <p style="font-size: 0.8rem; color: #ccc; margin-top: 5px;">Created: ${video.created_at}</p>
+                    `;
+                    container.appendChild(card);
+                });
+            })
+            .catch(err => {
+                console.error(err);
+                document.getElementById('saved-videos-container').innerHTML = '<p>Error loading videos.</p>';
+            });
+    }
+
+    function updateVideoTitle(videoId) {
+        const inputEl = document.getElementById('title-input-' + videoId);
+        const newTitle = inputEl.value;
+
+        fetch('/api/update_video_title', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                video_id: videoId,
+                title: newTitle
+            })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert("Video title updated successfully.");
+                } else {
+                    alert("Failed to update title: " + data.error);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Network error while updating title.");
+            });
+    }
+
+    // Initial load
+    loadSavedVideos();
+</script>
+{% endblock %}
+{% endblock %}

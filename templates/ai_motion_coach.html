@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="text-center mt-2 mb-2">
+    <h2 style="color: #FF9933;">AI Model Builder (Coach Mode)</h2>
+    <p>Please stand in front of the camera. The system will track 33 body landmarks in real-time. Hold a perfect posture
+        for 5 seconds to capture average joint angles.</p>
+
+    <div style="max-width: 400px; margin: 0 auto; margin-bottom: 20px; text-align: left;">
+        <label for="courseSelect" style="font-weight: bold; margin-bottom: 5px; display: block;">Select Course to Link
+            Model:</label>
+        <select id="courseSelect" class="form-control"
+            style="background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.3);">
+            {% for course in courses %}
+            <option value="{{ course.id }}" style="color: black;">{{ course.title }}</option>
+            {% else %}
+            <option value="" style="color: black;">No courses available. Create one first.</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+<!-- Video Stream Container -->
+<div class="stream-container glass-panel bg-dark">
+    <!-- Stream img source hits the Flask endpoint that yields multipart image frames -->
+    <img src="{{ url_for('video_feed_coach') }}" alt="Coach CV Stream" id="cv-stream"
+        style="width: 100%; border-radius: 10px;">
+</div>
+
+<div class="text-center mt-4 mb-5">
+    <button class="btn btn-outline" style="margin-right: 1rem; color: #fff; border-color: #00d2ff;"
+        onclick="addStance()">
+        <i class="fa-solid fa-camera"></i> + Add Stance
+    </button>
+    <button class="btn btn-gradient" onclick="finishRecording()">
+        <i class="fa-solid fa-floppy-disk"></i> Save Model & Finish
+    </button>
+    <a href="{{ url_for('coach_dashboard') }}" class="btn btn-outline text-danger"
+        style="margin-left: 1rem; border-color: #ff4b2b;">Cancel</a>
+</div>
+
+{% block scripts %}
+<script>
+    function addStance() {
+        if (!document.getElementById("courseSelect").value) {
+            alert("Please create and select a course first.");
+            return;
+        }
+        fetch("{{ url_for('start_timer') }}", {
+            method: "POST"
+        }).then(r => r.json()).then(data => {
+            console.log("Timer started", data);
+        }).catch(err => alert("Error starting timer."));
+    }
+
+    function finishRecording() {
+        const courseId = document.getElementById("courseSelect").value;
+        if (!courseId) {
+            alert("Please select a course to link this model to.");
+            return;
+        }
+
+        // Show loading state
+        const btn = document.querySelector('.btn-gradient');
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+        btn.disabled = true;
+
+        fetch("{{ url_for('save_model') }}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ course_id: courseId })
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    alert("Perfect Pose Model calculated & saved successfully to the course!");
+                    window.location.href = "{{ url_for('coach_dashboard') }}";
+                } else {
+                    alert("Error: " + data.error);
+                    btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Model & Finish';
+                    btn.disabled = false;
+                }
+            })
+            .catch(err => {
+                alert("Error submitting request: " + err);
+                btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Model & Finish';
+                btn.disabled = false;
+            });
+    }
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 0 auto;" class="glass-panel">
+    <h2 class="text-center">Create your Account</h2>
+
+    <form method="POST" action="{{ url_for('register') }}">
+        <div class="form-group">
+            <label>I am a...</label>
+            <select name="role" class="form-control" required id="roleSelect">
+                <option value="athlete">Athlete</option>
+                <option value="coach">Coach</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Name</label>
+            <input type="text" name="name" class="form-control" required placeholder="John Doe">
+        </div>
+
+        <div class="form-group">
+            <label>Age</label>
+            <input type="number" name="age" class="form-control" required placeholder="25">
+        </div>
+
+        <div id="coachFields" style="display: none;">
+            <div class="form-group">
+                <label>Work Experience (Years/Desc)</label>
+                <input type="text" name="experience" class="form-control" placeholder="e.g. 5 Years Pro Cricket">
+            </div>
+            <div class="form-group">
+                <label>Categories</label>
+                <input type="text" name="categories" class="form-control" placeholder="e.g. Cricket, Fitness">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Email ID</label>
+            <input type="email" name="email" class="form-control" required placeholder="john@example.com">
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password" name="confirm_password" class="form-control" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Verification Options & Sign Up</button>
+        <p class="text-center mt-2" style="font-size: 0.9em; color: var(--secondary-text);">
+            (Prototype Note: Human verification is simulated. You will be instantly verified.)
+        </p>
+    </form>
+</div>
+
+{% block scripts %}
+<script>
+    document.getElementById('roleSelect').addEventListener('change', function () {
+        const coachFields = document.getElementById('coachFields');
+        if (this.value === 'coach') {
+            coachFields.style.display = 'block';
+        } else {
+            coachFields.style.display = 'none';
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="text-center mt-2 mb-2">
+    <h2 style="color: #8E2DE2;"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Perfection Mode</h2>
+    <p>Comparing your real-time posture against Coach Virat S.'s ideal model.</p>
+</div>
+
+<!-- Video Stream Container -->
+<div class="stream-container glass-panel">
+    <!-- Stream img source hits the Flask endpoint for Athlete comparison feedback -->
+    <!-- Passing course_id securely from the url_for -->
+    <img src="{{ url_for('video_feed_athlete', course_id=course_id) }}" alt="Athlete CV Stream" id="cv-stream">
+</div>
+
+<div class="text-center mt-2">
+    <div
+        style="background: rgba(255, 255, 255, 0.8); display: inline-block; padding: 10px 20px; border-radius: 20px; box-shadow: var(--glass-shadow); margin-bottom: 20px;">
+        <span style="font-size: 1.2rem; font-weight: bold; color: #138808;"><i class="fa-solid fa-microphone"></i> Audio
+            Feedback: ON</span>
+    </div>
+    <br>
+    <a href="{{ url_for('athlete_dashboard') }}" class="btn btn-outline">Exit AI Mode</a>
+</div>
+
+{% block scripts %}
+<script>
+    // In a production app, the visual feedback drives an audio synthesis loop.
+    // For prototype purposes, this simulates the Audio Feedback feature mentioned in the spec.
+    let speechTimer = setInterval(() => {
+        let textToSpeak = "Maintain your posture.";
+        // Real implementation would parse CV socket JSON and speak it dynamically
+        // let msg = new SpeechSynthesisUtterance(textToSpeak);
+        // window.speechSynthesis.speak(msg);
+    }, 5000);
+
+    window.onbeforeunload = function () {
+        clearInterval(speechTimer);
+        window.speechSynthesis.cancel();
+    }
+</script>
+{% endblock %}
+{% endblock %}

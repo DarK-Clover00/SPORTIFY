@@ -1,0 +1,105 @@
+{
+    "users": {
+        "1": {
+            "id": "1",
+            "name": "ayush",
+            "role": "athlete",
+            "age": "20",
+            "experience": "",
+            "categories": "",
+            "email": "ayush@gmail.com",
+            "password_hash": "scrypt:32768:8:1$97XrVSCYE9q8Ag9h$1270f0b7882a57815462dbe5a76260ba700d5ce1c5cb975720f0d5a1ac7912c8a48dbc71ba783165a0808662e037fd05822c5c07df49ecc0355b9d6028a72c01",
+            "is_verified": true
+        },
+        "2": {
+            "id": "2",
+            "name": "SUBARNO",
+            "role": "coach",
+            "age": "20",
+            "experience": "6",
+            "categories": "CRICKET",
+            "email": "subarnopriyop@gmail.com",
+            "password_hash": "scrypt:32768:8:1$0kmzt8KTmuRvuSMl$141a65d7be333a156350e298cb21e93d738c51bf1acccb59ad52d49827a803d411f355b8229160f9c6581b448cac8ec41e37ac635c6667f95382acc7792347f4",
+            "is_verified": true
+        },
+        "3": {
+            "id": "3",
+            "name": "sufal",
+            "role": "athlete",
+            "age": "20",
+            "experience": "",
+            "categories": "",
+            "email": "sufal@gmail.com",
+            "password_hash": "scrypt:32768:8:1$jX2JdVXr3wgXMyq1$1ca9602ce6cea5464aeadf179e0b2e1a59afe92461305f8685c133685341e1b18dd2b08d18d6c7675e6b09e34d34ef0df228d277c67fd403b400f6e58b5a96ce",
+            "is_verified": true
+        },
+        "4": {
+            "id": "4",
+            "name": "Coach Test",
+            "role": "coach",
+            "age": "35",
+            "experience": "10 Years",
+            "categories": "Cricket",
+            "email": "coach@test.com",
+            "password_hash": "scrypt:32768:8:1$hfUnH7q3WKup0v09$d580f1282697ab086515572d365843928f58c90425f565a968f791b03e6d9e76bfc8bfdac2f3b05e4ec669935d577d6ad8c5defce8e709a73b92a9ca6ddc57eb",
+            "is_verified": true
+        }
+    },
+    "courses": [
+        {
+            "id": "1",
+            "title": "Cricket Batting Standard",
+            "category": "Cricket",
+            "coach_id": "1",
+            "video_url": "",
+            "likes": 120
+        },
+        {
+            "id": "2",
+            "title": "Sample AI Form Model",
+            "category": "General Fitness",
+            "coach_id": "2",
+            "video_url": "",
+            "likes": 0
+        }
+    ],
+    "pose_models": [
+        {
+            "id": 1,
+            "coach_id": "2",
+            "course_id": "2",
+            "stances_data": "[{\"stance_num\": 1, \"angles\": {\"left_elbow\": 26.886253469565847, \"right_elbow\": 15.4673958118289, \"left_knee\": 177.4278798982815, \"right_knee\": 179.86506013630546, \"spine_flexion\": 175.23363408268756}, \"object\": \"No object\"}]",
+            "created_at": "Just now"
+        },
+        {
+            "id": 2,
+            "coach_id": "2",
+            "course_id": "2",
+            "stances_data": "[{\"stance_num\": 1, \"angles\": {\"left_elbow\": 24.14966138679622, \"right_elbow\": 163.6767973860657, \"left_knee\": 179.8720294011645, \"right_knee\": 178.78763176561216, \"spine_flexion\": 176.81480545782725}, \"object\": \"No object\"}]",
+            "created_at": "Just now"
+        }
+    ],
+    "saved_videos": [
+        {
+            "id": 1,
+            "coach_id": "2",
+            "title": "Untitled Video",
+            "video_url": "/static/uploads/videos/video_2_1.mp4",
+            "created_at": "Just now"
+        },
+        {
+            "id": 2,
+            "coach_id": "2",
+            "title": "Untitled Video",
+            "video_url": "/static/uploads/videos/video_2_2.mp4",
+            "created_at": "Just now"
+        },
+        {
+            "id": 3,
+            "coach_id": "2",
+            "title": "Untitled Video",
+            "video_url": "/static/uploads/videos/video_2_3.mp4",
+            "created_at": "Just now"
+        }
+    ]
+}

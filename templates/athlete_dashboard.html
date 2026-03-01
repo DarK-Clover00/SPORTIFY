@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Top Header / Interest Selector -->
+<div class="glass-panel"
+    style="margin-bottom: 2rem; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center;">
+    <div>
+        <h3 style="margin: 0;">Welcome, {{ current_user.name }}</h3>
+    </div>
+    <div style="display: flex; align-items: center; gap: 1rem;">
+        <label style="font-weight: 600; color: #138808;">Select Interest:</label>
+        <select class="form-control" style="width: 200px; margin: 0; background: white;" id="interestFilter">
+            <option value="all">All Sports</option>
+            <option value="cricket">Cricket</option>
+            <option value="badminton">Badminton</option>
+            <option value="yoga">Yoga</option>
+            <option value="fitness">Fitness Training</option>
+        </select>
+    </div>
+</div>
+
+<div class="dashboard-layout">
+    <!-- Athlete Sidebar -->
+    <div class="glass-panel sidebar">
+        <h3 style="color: #138808; margin-bottom: 2rem;">Athlete Portal</h3>
+        <a href="#" class="sidebar-link active" onclick="showTab('dashboard')">
+            <i class="fa-solid fa-table-cells"></i> Dashboard
+        </a>
+        <a href="#" class="sidebar-link" onclick="showTab('enrolled')">
+            <i class="fa-solid fa-play"></i> Enrolled Courses
+        </a>
+        <a href="#" class="sidebar-link" onclick="showTab('booking')">
+            <i class="fa-solid fa-calendar-check"></i> 1:1 Session Book
+        </a>
+        <a href="#" class="sidebar-link" onclick="showTab('offline')">
+            <i class="fa-solid fa-location-dot"></i> Offline Courses
+        </a>
+        <a href="#" class="sidebar-link" onclick="showTab('tournaments')">
+            <i class="fa-solid fa-trophy"></i> Tournaments
+        </a>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="glass-panel" style="background: rgba(255,255,255,0.85);">
+
+        <!-- Tab: Dashboard (Library) -->
+        <div id="tab-dashboard" class="tab-content">
+            <h2>Course Library</h2>
+            <div class="grid-2 mt-2">
+                <!-- Course Card 1 -->
+                <div class="course-card" data-category="cricket">
+                    <div class="course-img"
+                        style="background: url('https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&q=80&w=800') center/cover;">
+                    </div>
+                    <div class="course-info">
+                        <h4>Pro Cricket Batting Posture</h4>
+                        <p style="color: var(--secondary-text); font-size: 0.9em; margin-bottom: 1rem;">By Coach Virat
+                            S.</p>
+                        <button class="btn btn-outline" style="width: 100%;">Enroll Now</button>
+                    </div>
+                </div>
+
+                <!-- Course Card 2 -->
+                <div class="course-card" data-category="yoga">
+                    <div class="course-img"
+                        style="background: url('https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&q=80&w=800') center/cover;">
+                    </div>
+                    <div class="course-info">
+                        <h4>Advanced Yoga Asanas</h4>
+                        <p style="color: var(--secondary-text); font-size: 0.9em; margin-bottom: 1rem;">By Coach Anjali
+                            D.</p>
+                        <button class="btn btn-outline" style="width: 100%;">Enroll Now</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Enrolled Courses -->
+        <div id="tab-enrolled" class="tab-content" style="display: none;">
+            <h2>Enrolled Courses</h2>
+            <div class="grid-2 mt-2">
+                {% if courses %}
+                {% for course in courses %}
+                <div class="course-card">
+
+                    <!-- Watch the course Video if uploaded -->
+                    {% if course.video_url %}
+                    <div style="background: black; border-radius: 10px 10px 0 0; overflow: hidden;">
+                        <video src="{{ course.video_url }}" width="100%" controls controlsList="nodownload"></video>
+                    </div>
+                    {% else %}
+                    <div class="course-img"
+                        style="background: url('https://images.unsplash.com/photo-1533560904424-a0c61dc306fc?auto=format&fit=crop&q=80&w=800') center/cover;">
+                    </div>
+                    {% endif %}
+
+                    <div class="course-info">
+                        <h4>{{ course.title }}</h4>
+                        <p style="color: var(--secondary-text); font-size: 0.9em; margin-bottom: 1rem;">By Coach {{
+                            course.coach.name if course.coach else 'Unknown' }}</p>
+
+                        <a href="{{ url_for('ai_motion_athlete', course_id=course.id) }}" class="ai-perfection-btn mt-2"
+                            style="display: inline-block;">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> AI Perfection
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted">No courses currently enrolled or uploaded. Check back soon!</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Tab: 1:1 Session Book -->
+        <div id="tab-booking" class="tab-content" style="display: none;">
+            <h2>Book a 1:1 Session</h2>
+            <div class="glass-panel mb-2" style="background: white;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h4 style="margin-bottom: 0.5rem;">Coach Virat S.</h4>
+                        <p style="color: var(--secondary-text); margin-bottom: 0.5rem;">Cricket Specialist</p>
+                        <span
+                            style="background: rgba(255, 153, 51, 0.2); color: #FF9933; padding: 0.2rem 0.5rem; border-radius: 5px; font-weight: bold;">$50
+                            / Hour</span>
+                    </div>
+                    <div>
+                        <button class="btn btn-gradient">Request Call</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Offline Courses -->
+        <div id="tab-offline" class="tab-content" style="display: none;">
+            <h2>Local Offline Meetups</h2>
+            <div class="glass-panel"
+                style="background: rgba(19, 136, 8, 0.1); border-left: 5px solid #138808; margin-bottom: 2rem;">
+                <p style="font-weight: 600; color: #138808; margin-bottom: 0;">
+                    <i class="fa-solid fa-circle-info"></i> Our platform is in charge of the connection from both
+                    athletes and Coaches in offline.
+                </p>
+            </div>
+
+            <p>Enter your zip code to find local coaches available for in-person training.</p>
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <input type="text" class="form-control" placeholder="ZIP Code" style="max-width: 200px;">
+                <button class="btn btn-primary" style="width: auto;">Search Local</button>
+            </div>
+        </div>
+
+        <!-- Tab: Tournaments -->
+        <div id="tab-tournaments" class="tab-content" style="display: none;">
+            <h2>Upcoming Tournaments</h2>
+            <div class="course-card" style="margin-top: 1rem; padding: 1.5rem;">
+                <h4>National Badminton Open</h4>
+                <p style="color: var(--secondary-text);">Start Date: Oct 15 | Prize Pool: $5000</p>
+                <button class="btn btn-outline mt-2">Register Output</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+    // Tab switching logic
+    function showTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.style.display = 'none');
+        document.getElementById('tab-' + tabId).style.display = 'block';
+
+        document.querySelectorAll('.sidebar-link').forEach(link => link.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+    }
+
+    // Dynamic Filter
+    document.getElementById('interestFilter').addEventListener('change', function () {
+        const filterStr = this.value;
+        document.querySelectorAll('.course-card[data-category]').forEach(card => {
+            if (filterStr === 'all' || card.getAttribute('data-category') === filterStr) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+</script>
+{% endblock %}
+{% endblock %}

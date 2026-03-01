@@ -1,0 +1,635 @@
+:root {
+    /* Indian Flag Inspired Pastel Gradients */
+    --clr-saffron: rgba(255, 153, 51, 0.85);
+    --clr-white: rgba(255, 255, 255, 0.9);
+    --clr-green: rgba(19, 136, 8, 0.85);
+
+    --bg-gradient: linear-gradient(135deg, #fffaf6 0%, #ffffff 50%, #f6fff8 100%);
+
+    --glass-bg: rgba(255, 255, 255, 0.6);
+    --glass-border: rgba(255, 255, 255, 0.8);
+    --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+
+    --primary-text: #2d3748;
+    --secondary-text: #4a5568;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: transparent;
+    color: var(--primary-text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* Animated Video Background */
+.video-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    /* Ensures video scales without stretching */
+    z-index: -1;
+    /* Keeps it behind the glass menus */
+    opacity: 0.25;
+    /* Lowers the opacity so text is readable */
+}
+
+/* Typography */
+/* Logo Styling */
+.logo-link {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.logo-img {
+    height: 60px;
+    /* Adjust this to make your logo bigger or smaller in navbar */
+    width: auto;
+    object-fit: contain;
+    transition: transform 0.3s ease;
+}
+
+.logo-img:hover {
+    transform: scale(1.05);
+    /* Adds a slight zoom effect when hovering */
+}
+
+/* Home Page Large Logo */
+.home-logo {
+    height: 150px;
+    width: auto;
+    margin-bottom: 1rem;
+    object-fit: contain;
+    filter: drop-shadow(0px 8px 16px rgba(0, 0, 0, 0.15));
+    /* Adds a soft shadow */
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    color: var(--primary-text);
+    margin-bottom: 1rem;
+}
+
+/* Glassmorphism Classes */
+.glass-panel {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    box-shadow: var(--glass-shadow);
+    padding: 2rem;
+}
+
+/* Navbar */
+.glass-nav {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--glass-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-links {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: var(--primary-text);
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+/* Buttons */
+.btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 30px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+    display: inline-block;
+}
+
+.btn-gradient {
+    background: linear-gradient(135deg, #FF9933, #ffb366);
+    color: white !important;
+    box-shadow: 0 4px 15px rgba(255, 153, 51, 0.3);
+}
+
+.btn-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 153, 51, 0.4);
+}
+
+.btn-outline {
+    border: 2px solid #138808;
+    color: #138808 !important;
+    background: transparent;
+}
+
+.btn-outline:hover {
+    background: #138808;
+    color: white !important;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #FF9933, #ffb366);
+    color: white;
+    width: 100%;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 153, 51, 0.4);
+}
+
+/* Forms */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: var(--secondary-text);
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.7);
+    font-family: inherit;
+    transition: all 0.3s;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #FF9933;
+    box-shadow: 0 0 0 3px rgba(255, 153, 51, 0.2);
+}
+
+/* Layouts */
+.container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.mt-2 {
+    margin-top: 2rem;
+}
+
+.mb-2 {
+    margin-bottom: 2rem;
+}
+
+/* Dual Portal Home Cards */
+.portal-card {
+    text-align: center;
+    padding: 3rem 2rem;
+    cursor: pointer;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.portal-card:hover {
+    transform: translateY(-10px) scale(1.02);
+}
+
+.portal-card i {
+    font-size: 4rem;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, #FF9933, #138808);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.flash-messages {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    z-index: 1000;
+}
+
+.flash-alert {
+    padding: 1rem 1.5rem;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    background: white;
+    box-shadow: var(--glass-shadow);
+    animation: slideIn 0.3s ease forwards;
+}
+
+.alert-success {
+    border-left: 4px solid #138808;
+}
+
+.alert-danger {
+    border-left: 4px solid #ff4d4d;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Dashboard Sidebar Layout */
+.dashboard-layout {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 2rem;
+    min-height: 80vh;
+}
+
+.sidebar {
+    height: 100%;
+}
+
+.sidebar-link {
+    display: block;
+    padding: 1rem;
+    color: var(--secondary-text);
+    text-decoration: none;
+    border-radius: 10px;
+    margin-bottom: 0.5rem;
+    transition: all 0.2s;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    background: rgba(255, 153, 51, 0.1);
+    color: #FF9933;
+    font-weight: 600;
+}
+
+.sidebar-link i {
+    width: 25px;
+}
+
+/* Cards */
+.course-card {
+    border-radius: 15px;
+    overflow: hidden;
+    background: white;
+    box-shadow: var(--glass-shadow);
+    transition: transform 0.3s;
+}
+
+.course-card:hover {
+    transform: translateY(-5px);
+}
+
+.course-img {
+    height: 150px;
+    background: linear-gradient(135deg, #eee, #ddd);
+}
+
+.course-info {
+    padding: 1.5rem;
+}
+
+.ai-perfection-btn {
+    display: block;
+    text-align: center;
+    background: linear-gradient(135deg, #8E2DE2, #4A00E0);
+    color: white;
+    padding: 0.8rem;
+    border-radius: 8px;
+    margin-top: 1rem;
+    text-decoration: none;
+    font-weight: bold;
+    box-shadow: 0 4px 15px rgba(142, 45, 226, 0.4);
+}
+
+.ai-perfection-btn:hover {
+    box-shadow: 0 6px 20px rgba(142, 45, 226, 0.6);
+    color: white;
+}
+
+/* Stream window */
+.stream-container {
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    border: 5px solid white;
+}
+
+.stream-container img {
+    width: 100%;
+    display: block;
+}
+
+/* ------------------------------------------- */
+/* Floating AI Chatbot Widget Styles           */
+/* ------------------------------------------- */
+.chatbot-widget {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 350px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid var(--glass-border);
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    z-index: 9999;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    overflow: hidden;
+}
+
+.chatbot-widget.minimized {
+    transform: translateY(calc(100% - 60px));
+    /* Leaves only the header visible */
+}
+
+.chatbot-widget.minimized:hover {
+    transform: translateY(calc(100% - 65px));
+    /* Slight lift on hover when minimized */
+}
+
+.chat-header {
+    background: linear-gradient(135deg, #FF9933, #138808);
+    color: white;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.chat-header-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.chat-header i {
+    font-size: 1.2rem;
+}
+
+.chat-toggle-btn {
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: transform 0.3s;
+}
+
+.chatbot-widget:not(.minimized) .chat-toggle-btn {
+    transform: rotate(180deg);
+}
+
+.chat-body {
+    height: 400px;
+    display: flex;
+    flex-direction: column;
+    background: rgba(255, 255, 255, 0.85);
+    /* Slightly less transparent than the main glassbg for readability */
+}
+
+.chat-messages {
+    flex-grow: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.chat-message {
+    max-width: 85%;
+    padding: 10px 15px;
+    border-radius: 15px;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    word-wrap: break-word;
+}
+
+.chat-message.bot {
+    background: #f0f2f5;
+    color: var(--primary-text);
+    align-self: flex-start;
+    border-bottom-left-radius: 2px;
+}
+
+.chat-message.user {
+    background: linear-gradient(135deg, #FF9933, #ffb366);
+    color: white;
+    align-self: flex-end;
+    border-bottom-right-radius: 2px;
+}
+
+.chat-message.error {
+    background: #ffebee;
+    color: #c62828;
+    align-self: flex-start;
+    border-bottom-left-radius: 2px;
+}
+
+.chat-input-area {
+    padding: 15px;
+    background: white;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+    display: flex;
+    gap: 10px;
+}
+
+#chat-input {
+    flex-grow: 1;
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.3s;
+}
+
+#chat-input:focus {
+    border-color: #FF9933;
+}
+
+.chat-send-btn {
+    background: #138808;
+    color: white;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.chat-send-btn:hover {
+    background: #0f6c06;
+    transform: scale(1.05);
+}
+
+.chat-send-btn:active {
+    transform: scale(0.95);
+}
+
+/* Typing Indicator */
+.typing-indicator {
+    display: flex;
+    gap: 4px;
+    padding: 10px 15px;
+    background: #f0f2f5;
+    border-radius: 15px;
+    align-self: flex-start;
+    border-bottom-left-radius: 2px;
+    width: fit-content;
+}
+
+.typing-indicator span {
+    width: 6px;
+    height: 6px;
+    background: #999;
+    border-radius: 50%;
+    animation: bounce 1.4s infinite ease-in-out both;
+}
+
+.typing-indicator span:nth-child(1) {
+    animation-delay: -0.32s;
+}
+
+.typing-indicator span:nth-child(2) {
+    animation-delay: -0.16s;
+}
+
+@keyframes bounce {
+
+    0%,
+    80%,
+    100% {
+        transform: scale(0);
+    }
+
+    40% {
+        transform: scale(1);
+    }
+}
+
+@media (max-width: 768px) {
+
+    /* Navbar text size adjustment */
+    .nav-container {
+        padding: 1rem;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    /* Layout Grids */
+    .grid-2 {
+        grid-template-columns: 1fr;
+    }
+
+    /* Coach / Athlete Portal Dashboard Layout */
+    .dashboard-layout {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .sidebar {
+        height: auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 1rem;
+    }
+
+    .sidebar-link {
+        margin-bottom: 0;
+        padding: 0.8rem;
+        font-size: 0.9rem;
+        flex: 1;
+        text-align: center;
+    }
+
+    /* Home Text */
+    h1 {
+        font-size: 1.8rem;
+    }
+
+    p {
+        font-size: 1rem !important;
+    }
+
+    /* Home Page Logo */
+    .home-logo {
+        height: 100px;
+    }
+
+    /* Shrink main logo */
+
+    /* Floating Chatbot adjustments for mobile */
+    .chatbot-widget {
+        width: 90vw;
+        right: 5vw;
+        bottom: 20px;
+    }
+}
